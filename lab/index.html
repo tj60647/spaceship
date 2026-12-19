@@ -10,7 +10,8 @@
     <header class="app-bar">
       <h1>spaceship / decision lab</h1>
       <nav aria-label="Workspace">
-        <a href="../">flight deck</a><a href="../lab/" aria-current="page">models</a><a href="../admin/">admin</a><a href="../report/">report</a>
+        <a href="../">home</a><a href="../flight/">flight deck</a><a href="../lab/" aria-current="page">decision lab</a><a href="../admin/">admin</a
+        ><a href="../report/">report</a>
       </nav>
       <div class="account">
         <output id="access-summary" aria-live="polite">checking access…</output
@@ -229,7 +230,7 @@ const LEVELS = [
     <dialog id="crew-dialog" aria-labelledby="crew-title">
       <h2 id="crew-title">crew access</h2>
       <output id="access-status" aria-live="polite">Sign in with your invited email.</output>
-      <p>Sign in with your invited email. The simulator is open to everyone.</p>
+      <p>Sign in with your invited email. The recorded demo on the flight deck is open to everyone.</p>
       <form id="crew" hidden>
         <label>email<input name="email" type="email" autocomplete="email" required /></label><button value="send">send code</button
         ><label>code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label><button value="verify">verify</button>

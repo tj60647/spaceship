@@ -1,0 +1,57 @@
+#flight-guide {
+  --guide-space: 1rem;
+  box-sizing: border-box;
+  width: min(65ch, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: calc(1.5 * var(--guide-space));
+  overflow: auto;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.6 "JetBrains Mono Variable",
+    monospace;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+
+  h2 {
+    font-size: inherit;
+    margin-top: 0;
+  }
+
+  p,
+  ol,
+  details {
+    margin-block: var(--guide-space);
+  }
+
+  ol {
+    padding-left: 2ch;
+  }
+
+  li {
+    margin-bottom: var(--guide-space);
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+
+  summary,
+  button {
+    cursor: pointer;
+  }
+
+  button {
+    font: inherit;
+    padding: 0.5rem 1rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}

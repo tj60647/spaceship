@@ -10,7 +10,7 @@ export async function bindCrew(onSession: (session: Session) => void | Promise<v
     document.querySelector<HTMLButtonElement>("#sign-in")!.hidden = !!session.user || !session.configured
     if (session.user) document.querySelector<HTMLDialogElement>("#crew-dialog")!.close()
     status.textContent = !session.configured
-      ? "Live access is awaiting server configuration. The simulator is available."
+      ? "Live access is awaiting server configuration. The recorded demo is available."
       : session.user
         ? `${session.user.email} · ${session.user.role}`
         : "Sign in with your invited email."

@@ -33,6 +33,6 @@ export async function flightMode(): Promise<FlightMode> {
     return { live: !!session.user, session }
   } catch {
     if (localStorage.getItem("spaceship.mode") === "sim") return { live: false }
-    return { live: true, error: "Could not check your access. Retry or choose the simulator." }
+    return { live: true, error: "Could not check your access. Retry or choose the recorded demo." }
   }
 }

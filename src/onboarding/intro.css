@@ -1,0 +1,206 @@
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --ink: #fff;
+  --muted: #bcbcbc;
+  --line: #595959;
+  --space: 1rem;
+  font:
+    100%/1.6 "JetBrains Mono Variable",
+    monospace;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 72rem;
+  margin: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+
+h1,
+h2,
+h3,
+p {
+  font-size: inherit;
+  margin: 0 0 var(--space);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
+.muted,
+.eyebrow {
+  color: var(--muted);
+}
+
+.site-header,
+.site-footer,
+nav,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space) calc(2 * var(--space));
+}
+
+.site-header,
+.site-footer {
+  justify-content: space-between;
+  padding-block: calc(1.5 * var(--space));
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header > a {
+  text-decoration: none;
+}
+
+.introduction {
+  padding-block: calc(4 * var(--space)) calc(3 * var(--space));
+  max-width: 70ch;
+}
+
+.actions {
+  margin-block: calc(2 * var(--space)) var(--space);
+}
+
+.primary-action {
+  padding: 0.75rem 1rem;
+  color: var(--bg);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.primary-action:hover {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.idea,
+.getting-started,
+.live-note {
+  padding-block: calc(2 * var(--space));
+  border-top: 1px solid var(--line);
+}
+
+.idea,
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(3 * var(--space));
+}
+
+.example {
+  margin: 0;
+  padding-left: calc(2 * var(--space));
+  border-left: 1px solid var(--line);
+}
+
+figcaption {
+  font-weight: 700;
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  padding-block: var(--space);
+}
+
+dd {
+  margin: 0.5rem 0 0;
+}
+
+.score {
+  display: inline-block;
+  border: 1px solid var(--line);
+  padding-inline: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+.paths {
+  margin-top: calc(2 * var(--space));
+}
+
+ol {
+  padding-left: 2ch;
+}
+
+li {
+  margin-bottom: var(--space);
+  padding-left: 0.5rem;
+}
+
+.live-note p {
+  max-width: 80ch;
+}
+
+.site-footer {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.site-footer p {
+  max-width: 56ch;
+  margin: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  translate: 0 -150%;
+  padding: var(--space);
+  background: var(--bg);
+}
+
+.skip-link:focus {
+  translate: none;
+}
+
+@media (max-width: 48rem) {
+  .introduction {
+    padding-block: calc(2 * var(--space));
+  }
+
+  .idea,
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(2 * var(--space));
+  }
+
+  .example {
+    padding: var(--space) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

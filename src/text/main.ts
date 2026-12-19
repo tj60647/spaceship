@@ -1,3 +1,7 @@
+import { createDemoScores } from "../demo/demo-scores.ts"
+import { createDemoText } from "../demo/demo-text.ts"
+import { loadRecording } from "../demo/load-recording.ts"
+import type { Recording } from "../demo/recording.ts"
 import { flightMode, showFailure } from "../llm/connection.ts"
 import { layoutNextLine, prepareWithSegments, type PreparedTextWithSegments } from "@chenglou/pretext"
 import "@fontsource-variable/jetbrains-mono/wght.css"
@@ -5,7 +9,6 @@ import { $ } from "../dom.ts"
 import { centeredAt, type Point } from "../point.ts"
 import { createAttentionKnobs } from "./attention-knobs.ts"
 import { caretAt, isAhead, pointAt, type Caret, type TextMetrics } from "./caret.ts"
-import { simulatedSource } from "./completion.ts"
 import { createConnections } from "./connections.ts"
 import { makeDraggable } from "./drag.ts"
 import { createFutureKnobs } from "./future-knobs.ts"
@@ -22,16 +25,12 @@ import { bindModeToggle } from "./live-mode.ts"
 import { liveRealization } from "./live-realization.ts"
 import { liveRelevance } from "./live-relevance.ts"
 import { createPointer, type Aim, type PointerTarget, type SelectionPreview, type Zone } from "./pointer.ts"
-import { wordSpans, type Span } from "./segments.ts"
-import { simulatedAttention } from "./simulated-attention.ts"
+import { sentenceSpans, wordSpans, type Span } from "./segments.ts"
 import { simulatedDimension } from "./simulated-dimension.ts"
-import { simulatedInfluence } from "./simulated-influence.ts"
-import { simulatedRealization } from "./simulated-realization.ts"
-import { simulatedRelevance } from "./simulated-relevance.ts"
 import { isSoundOn, setSoundOn, startSound, type Sound } from "./sound/engine.ts"
 import { sounds } from "./sound/sounds.ts"
 import { showStatus } from "./status-line.ts"
-import { storyLayoutOf, type StoryLayout } from "./story-layout.ts"
+import { endOf, storyLayoutOf, type StoryLayout } from "./story-layout.ts"
 import { domPointAt, textOffsetOf } from "./text-offsets.ts"
 import { createTextStream, type Steering } from "./text-stream.ts"
 import { countWords, firstWords } from "./words.ts"
@@ -49,6 +48,8 @@ const DOUBLE_PRESS_MS = 400
 const RAIL_GAP_PX = 12
 /** Drag speed, in px per ms, at which the word tick is softest. */
 const DRAG_SPEED_FULL = 1.2
+/** The recorded demo opens with this many sentences shown, at a fork, so steering and highlights work at once. */
+const DEMO_OPENING_SENTENCES = 2
 /** Tray controls sit flush with each other and the screen's bottom edge, so their brackets are drawn just inside them. */
 const TRAY_PAD_PX = -1
 
@@ -70,12 +71,16 @@ measure.font = style.font
 const mode = await flightMode()
 const isLive = mode.live
 let generationBlocked = !!mode.error
-const stream = createTextStream(isLive ? liveSource : simulatedSource, render)
+const sources = isLive
+  ? { text: liveSource, attention: liveAttention, influence: liveInfluence, relevance: liveRelevance, dimension: liveDimension, realization: liveRealization }
+  : demoSources(await loadRecording())
+let isOpeningDemo = !isLive
+const stream = createTextStream(sources.text, render)
 const rail = createLeftRail(railElement)
-const connections = createConnections({ source: isLive ? liveInfluence : simulatedInfluence, onChange: refreshRail })
-const relevance = createKeywordRelevance(isLive ? liveRelevance : simulatedRelevance, refreshRail)
+const connections = createConnections({ source: sources.influence, onChange: refreshRail })
+const relevance = createKeywordRelevance(sources.relevance, refreshRail)
 const attention = createAttentionKnobs({
-  source: isLive ? liveAttention : simulatedAttention,
+  source: sources.attention,
   textElement: element,
   knob: handle,
   linkPath: $<SVGPathElement>("#attention-links"),
@@ -94,8 +99,8 @@ const futureKnobs = createFutureKnobs({
   linkPath: $<SVGPathElement>("#future-links"),
   tunedLinkPath: $<SVGPathElement>("#future-tuned-link"),
   hud: $<SVGGElement>("#future-hud"),
-  source: isLive ? liveDimension : simulatedDimension,
-  realization: isLive ? liveRealization : simulatedRealization,
+  source: sources.dimension,
+  realization: sources.realization,
   textElement: element,
   context: () => ({ text: shownText, leads: attention.leads() }),
   onChange: invalidateFuture,
@@ -125,6 +130,7 @@ let didHold = false
 let lastDrag: { point: Point; at: number } | undefined
 
 bindModeToggle(modeToggle, $<HTMLDialogElement>("#live-keys"), mode)
+const modeSummary = $("#flight-state").textContent
 addEventListener("model-error", (event) => {
   generationBlocked = true
   $("#flight-retry").hidden = false
@@ -163,6 +169,7 @@ onPressAndHold(
 // Dragging scrubs at once, forward or back.
 makeDraggable(handle, {
   onDrag: (point) => {
+    isOpeningDemo = false
     handle.toggleAttribute("data-dragging", true)
     const before = shownCount
     moveTo(point)
@@ -249,6 +256,23 @@ function render() {
   attention.update(text)
   futureKnobs.follow(story)
   report()
+  if (isOpeningDemo) openDemoUnderWay()
+}
+
+/** Moves the knob to the end of the demo story's first sentences once they have arrived, so it opens with the story under way. */
+function openDemoUnderWay() {
+  const sentences = sentenceSpans(stream.text)
+  if (sentences.length <= DEMO_OPENING_SENTENCES) return
+  isOpeningDemo = false
+  const end = endOf(stream.text, sentences[DEMO_OPENING_SENTENCES - 1])
+  const width = element.getBoundingClientRect().width
+  const lines = layoutLines(prepareWords(), { line: Number.MAX_SAFE_INTEGER, x: width }, width)
+  let start = 0
+  for (const [line, lineText] of lines.entries()) {
+    const lineEnd = start + lineText.length
+    if (end <= lineEnd) return moveTo(pointAt({ line, x: measure.measureText(stream.text.slice(start, end)).width + 1 }, metricsOf()))
+    start = lineEnd + (stream.text.slice(lineEnd).length - stream.text.slice(lineEnd).trimStart().length)
+  }
 }
 
 /** The text after the knob was steered by the previous boxes and future knobs, so it is regenerated once they settle. */
@@ -528,6 +552,12 @@ function showSoundToggle() {
   const isOn = isSoundOn()
   soundToggle.setAttribute("aria-pressed", `${isOn}`)
   soundToggle.querySelector("b")!.textContent = isOn ? "on" : "off"
+}
+
+/** The recorded demo offers the dimensions it recorded continuations for, and explains in the top bar what steering it cannot follow. */
+function demoSources(recording: Recording) {
+  const { source, attention } = createDemoText(recording, (note) => ($("#flight-state").textContent = note ?? modeSummary))
+  return { text: source, attention, ...createDemoScores(recording), dimension: simulatedDimension }
 }
 
 /** Read on every use, since the centered column moves with the window. */
