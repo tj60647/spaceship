@@ -1,5 +1,7 @@
 > Classroom adaptation by A Rough Idea. **Spaceship IDE, its concept and original interface are by [Chuanqi Sun](https://github.com/chuanqisun/spaceship).** The original README follows below; its first-person passages are the author's. See [local and hosted setup](SETUP.md), the [architecture report](report/index.html), and the preserved [MIT license](LICENSE).
 
+[![heartbeat](https://github.com/tj60647/spaceship/actions/workflows/heartbeat.yml/badge.svg)](https://github.com/tj60647/spaceship/actions/workflows/heartbeat.yml) Red means the live site cannot reach its database: pages still load, but sign-in and live generation do not.
+
 ---
 
 # 🕹️ Spaceship IDE
