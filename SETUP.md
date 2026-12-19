@@ -4,7 +4,7 @@ Original Spaceship IDE: Chuanqi Sun, https://github.com/chuanqisun/spaceship. Pr
 
 ## Local simulator
 
-Use Node 24, then `npm ci` and `npm run dev -- --host 127.0.0.1`. Open http://127.0.0.1:5173/. No credentials are needed for simulation. The `models` link opens the decision lab; `/report/` describes the architecture.
+Use Node 24, then `npm ci` and `npm run dev -- --host 127.0.0.1`. Open http://127.0.0.1:5173/ for the introduction and starting points. The home page makes no model calls. The flight deck is at `/flight/`; no credentials are needed for simulation. The decision lab at `/lab/` explains the model's questions and scores; `/report/` describes the architecture. Each workspace links back home for a refresher.
 
 ## Hosted access
 
@@ -40,4 +40,4 @@ The current Vercel release was uploaded directly from local source. Pushing to t
 
 ## Flight deck modes
 
-Signed-in users start live generation automatically, including when returning from the lab. Live generation and background scoring use the existing shared allowance. The top bar identifies the active mode, model, account controls, and (for owners) allowance management. Signing in on the flight deck starts generation immediately. Choosing the simulator explicitly is remembered in this browser until live generation is selected again. Signing out reloads the simulator. Access-check failures and model errors stop generation with an explanation rather than substituting simulated text. Retry reloads the flight deck; it starts a new story.
+The home page at `/` always shows the introduction and makes no model calls, including for signed-in users. On opening `/flight/`, signed-in users start live generation automatically, including when returning from the lab. Live generation and background scoring use the existing shared allowance. The top bar identifies the active mode, model, account controls, and (for owners) allowance management. Signing in on the flight deck starts generation immediately. Choosing the simulator explicitly is remembered in this browser until live generation is selected again. Signing out reloads the simulator. Access-check failures and model errors stop generation with an explanation rather than substituting simulated text. Retry reloads the flight deck; it starts a new story.

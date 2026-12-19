@@ -10,7 +10,7 @@ export function bindModeToggle(toggle: HTMLButtonElement, dialog: HTMLDialogElem
     mode.error ||
     (isLive
       ? `Live generation · ${selectedModel("generation")}. Drag the circle to reveal the story; double-click for attention controls.`
-      : `${mode.session?.user ? "Signed in · simulator selected" : "Simulator · no model connected"}. Placeholder text demonstrates the controls.`)
+      : `${mode.session?.user ? "Signed in · simulator selected" : "Simulator · no model connected"}. Drag the circle right, then down to reveal placeholder text.`)
   action.textContent = isLive ? "Models / account" : mode.session?.user ? "Use live generation" : "Sign in for live generation"
   action.addEventListener("click", () => {
     dialog.showModal()

@@ -20,13 +20,15 @@ try {
   let signedIn = false,
     blocked = false,
     offline = false,
-    calls = 0
+    calls = 0,
+    apiCalls = 0
   const errors = []
   page.on("console", (m) => {
     if (m.type() === "error") console.log(m.text())
   })
   page.on("pageerror", (e) => errors.push(e.message))
   await page.route("**/api/**", async (r) => {
+    apiCalls++
     const name = new URL(r.request().url()).pathname.split("/").pop()
     if (name === "session")
       return r.fulfill({
@@ -59,9 +61,44 @@ try {
     return r.fulfill({ json: { answers: {} } })
   })
   const root = `http://127.0.0.1:${server.address().port}/`
+  const flight = root + "flight/"
   await page.goto(root)
+  assert(await page.locator("#intro-title").isVisible())
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Splash overflows at ${width}px`)
+    await page.screenshot({ path: `logs/splash-${width}.png`, fullPage: true })
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  assert.equal(apiCalls, 0)
+  await page.getByRole("link", { name: "Start with the decision lab", exact: true }).click()
+  await page.locator("#show-example").click()
+  await page.locator("#worked-example").waitFor()
+  assert.match(await page.locator("#worked-value").innerText(), /3 out of 3/)
+  assert.equal(calls, 0)
+  await page.getByRole("link", { name: "home", exact: true }).click()
+  await page.getByRole("link", { name: "Try the simulator", exact: true }).click()
   await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Simulator"))
   assert.equal(calls, 0)
+  assert.equal(await page.evaluate(() => localStorage.getItem("spaceship.mode")), "sim")
+  await page.locator("#pointer").hover()
+  await page.mouse.down()
+  await page.mouse.move(900, 500, { steps: 8 })
+  await page.mouse.up()
+  await page.waitForFunction(() => document.querySelector("#text").textContent.length > 0)
+  const simulatedText = await page.locator("#text").innerText()
+  await page.locator("#flight-help").click()
+  await page.locator("#flight-guide").waitFor()
+  assert(await page.locator("#flight-guide").evaluate((dialog) => dialog.matches(":modal")))
+  await page.screenshot({ path: "logs/flight-guide.png" })
+  await page.getByRole("button", { name: "Back to the flight deck", exact: true }).click()
+  assert(!(await page.locator("#flight-guide").isVisible()))
+  assert((await page.locator("#text").innerText()).startsWith(simulatedText))
+  await page.locator("#flight-help").click()
+  await page.keyboard.press("Escape")
+  assert(!(await page.locator("#flight-guide").isVisible()))
+  assert((await page.locator("#text").innerText()).startsWith(simulatedText))
+  assert(await page.locator("#flight-help").evaluate((button) => button === document.activeElement))
   await page.locator("#flight-action").click()
   await page.locator("[name=email]").fill("test@example.com")
   await page.locator("[value=verify]").click()
@@ -75,8 +112,15 @@ try {
   assert(calls > 0)
   assert(!page.url().includes("live=true"))
   await page.screenshot({ path: "logs/flight-live.png" })
-  await page.goto(root + "lab/")
+  await page.evaluate(() => localStorage.setItem("spaceship.generation", "openai/gpt-oss-120b"))
+  await page.goto("about:blank")
+  const beforeSplash = apiCalls
   await page.goto(root)
+  assert(await page.locator("#intro-title").isVisible())
+  assert.equal(apiCalls, beforeSplash)
+  assert.equal(await page.evaluate(() => localStorage.getItem("spaceship.generation")), "openai/gpt-oss-120b")
+  await page.getByRole("link", { name: "Start with the decision lab", exact: true }).click()
+  await page.getByRole("link", { name: "flight deck", exact: true }).click()
   await page.waitForTimeout(400)
   await page.locator("#pointer").hover()
   await page.mouse.down()
@@ -102,7 +146,7 @@ try {
   await page.goto("about:blank")
   blocked = true
   before = calls
-  await page.goto(root)
+  await page.goto(flight)
   await page.locator("#model-error").waitFor()
   assert.match(await page.locator("#model-error").innerText(), /shared demo spending limit/)
   await page.waitForTimeout(1800)
@@ -134,7 +178,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Simulator"))
   assert.deepEqual(errors, [])
   console.log(
-    "PASS: anonymous simulation, sign-in auto-live, streaming, lab return, explicit simulator preference, allowance stop/no retries, recovery, logout, access failure. All APIs mocked; no paid calls.",
+    "PASS: splash without API calls, desktop/mobile layout, lab example and simulator navigation, native flight guide without text loss, signed-in return to splash, sign-in auto-live, streaming, lab return, explicit simulator preference, allowance stop/no retries, recovery, logout, access failure. All APIs mocked; no paid calls.",
   )
 } finally {
   await browser.close()
