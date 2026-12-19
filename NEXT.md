@@ -4,11 +4,11 @@ Updated: 2026-12-18
 
 ## Where it stands
 
-This is a classroom adaptation of Chuanqi Sun's Spaceship IDE (chuanqisun/spaceship), a tool for steering LLM text in real time. This copy adds sign-in with emailed codes, an owner panel with a roster and a shared spending allowance, live generation through the server, and a decision-model lab; the pilot answers at https://spaceship.aroughidea.com/. The last session (2026-12-18) added a health route, `/api/health` (`select 1`, 200 or 503 with no detail), and a GitHub Actions check that asks it every two hours, on the `health-route` branch; its pull request waits on merge.
+This is a classroom adaptation of Chuanqi Sun's Spaceship IDE (chuanqisun/spaceship), a tool for steering LLM text in real time. This copy adds sign-in with emailed codes, an owner panel with a roster and a shared spending allowance, live generation through the server, and a decision-model lab; the pilot answers at https://spaceship.aroughidea.com/. The last session (2026-12-18) added a health route, `/api/health` (`select 1`, 200 or 503 with no detail), and a GitHub Actions check that asks it every two hours, in pull request #2 (branch `health-route`), which waits on merge.
 
 ## Next step
 
-Merge the `health-route` pull request, then publish a build that includes `/api/health` (the site is still uploaded from a local copy; see SETUP.md). Run the heartbeat once by hand (GitHub → Actions → heartbeat → Run workflow) and confirm the README badge turns green. Until a build with the route is live, the check fails with a 404.
+Merge pull request #2 (`health-route`), then publish a build that includes `/api/health` (the site is still uploaded from a local copy; see SETUP.md). Run the heartbeat once by hand (GitHub → Actions → heartbeat → Run workflow) and confirm the README badge turns green. Until a build with the route is live, the check fails with a 404.
 
 ## After that
 
