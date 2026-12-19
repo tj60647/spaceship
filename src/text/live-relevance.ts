@@ -2,7 +2,7 @@ import { createDecisions, type Question } from "../llm/decisions.ts"
 import type { RelevanceSource } from "./keyword-relevance.ts"
 
 const MODEL = "gemini-decision-1"
-const LEVELS = [
+export const LEVELS = [
   "Not relevant",
   "Weak: shares the setting or a passing detail",
   "Moderate: bears on what the tip is about",

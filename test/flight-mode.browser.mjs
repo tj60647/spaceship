@@ -77,8 +77,8 @@ try {
   assert.match(await page.locator("#worked-value").innerText(), /3 out of 3/)
   assert.equal(calls, 0)
   await page.getByRole("link", { name: "home", exact: true }).click()
-  await page.getByRole("link", { name: "Try the simulator", exact: true }).click()
-  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Simulator"))
+  await page.getByRole("link", { name: "Try the recorded demo", exact: true }).click()
+  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Recorded demo"))
   assert.equal(calls, 0)
   assert.equal(await page.evaluate(() => localStorage.getItem("spaceship.mode")), "sim")
   await page.locator("#pointer").hover()
@@ -87,6 +87,8 @@ try {
   await page.mouse.up()
   await page.waitForFunction(() => document.querySelector("#text").textContent.length > 0)
   const simulatedText = await page.locator("#text").innerText()
+  assert.match(simulatedText, /^(The alarm went off, but|They told us never to open the door to|From the moment the letter arrived,) /)
+  assert(!simulatedText.includes("Lorem"))
   await page.locator("#flight-help").click()
   await page.locator("#flight-guide").waitFor()
   assert(await page.locator("#flight-guide").evaluate((dialog) => dialog.matches(":modal")))
@@ -129,7 +131,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#text").textContent.includes("astronaut"))
   await page.locator("#flight-action").click()
   await page.locator("[value=sim]").click()
-  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("simulator selected"))
+  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("recorded demo selected"))
   let before = calls
   await page.reload()
   await page.waitForTimeout(500)
@@ -164,7 +166,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#text").textContent.includes("astronaut"))
   await page.locator("#flight-action").click()
   await page.locator("[value=logout]").click()
-  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Simulator"))
+  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Recorded demo"))
   before = calls
   await page.waitForTimeout(500)
   assert.equal(calls, before)
@@ -175,10 +177,10 @@ try {
   assert.equal(await page.locator("#text").innerText(), "")
   await page.locator("#flight-action").click()
   await page.locator("[value=sim]").click()
-  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Simulator"))
+  await page.waitForFunction(() => document.querySelector("#flight-state").textContent.includes("Recorded demo"))
   assert.deepEqual(errors, [])
   console.log(
-    "PASS: splash without API calls, desktop/mobile layout, lab example and simulator navigation, native flight guide without text loss, signed-in return to splash, sign-in auto-live, streaming, lab return, explicit simulator preference, allowance stop/no retries, recovery, logout, access failure. All APIs mocked; no paid calls.",
+    "PASS: splash without API calls, desktop/mobile layout, lab example and recorded demo navigation, native flight guide without text loss, signed-in return to splash, sign-in auto-live, streaming, lab return, explicit recorded demo preference, allowance stop/no retries, recovery, logout, access failure. All APIs mocked; no paid calls.",
   )
 } finally {
   await browser.close()

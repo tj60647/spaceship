@@ -944,7 +944,7 @@
     </template>
     <div id="cursor" aria-hidden="true"></div>
     <footer id="tray">
-      <button id="mode-toggle" type="button" aria-pressed="false" aria-label="Text generation mode and account">text<b>simulator</b></button>
+      <button id="mode-toggle" type="button" aria-pressed="false" aria-label="Text generation mode and account">text<b>demo</b></button>
       <output id="status" aria-live="off"></output>
       <button id="sound-toggle" type="button" aria-pressed="true" aria-label="sound">♪<b>on</b></button>
       <a id="extra-link" href="../extra/style-1.html">extra</a>
@@ -962,13 +962,14 @@
       <details>
         <summary>Add a steering control</summary>
         <p>
-          Double-click the circle and hold the second press to open the steering menu. Drag toward a control, adjust it, and release. In live mode, a decision
-          model scores whether later sentences follow that direction.
+          Double-click the circle and hold the second press to open the steering menu. Drag toward a control, adjust it, and release. A decision model scores
+          whether later sentences follow that direction.
         </p>
       </details>
       <p>
-        Simulator mode uses placeholder text and simulated scores to demonstrate the controls. For real stories and model judgments, invited participants can
-        sign in through <strong>Models / account</strong>. Live calls use the shared spending limit.
+        Without signing in, the flight deck plays a recorded demo: real stories and scores, recorded once from the models and played back. Steering picks the
+        continuation recorded for it, so it works at the first few sentences of each story and with the highlights and settings the recording offers. For live
+        stories that follow any steer, invited participants can sign in through <strong>Models / account</strong>. Live calls use the shared spending limit.
       </p>
       <p><a href="../lab/">Explore a decision-model example</a> · <a href="../">About this experiment</a></p>
       <form method="dialog"><button>Back to the flight deck</button></form>
@@ -997,14 +998,14 @@
           ></label>
           <p>
             Signing in starts live text generation. Text is sent to OpenRouter and the selected providers; background generation and scoring use the shared
-            spending limit. Choosing the simulator stops live calls after the page reloads.
+            spending limit. Choosing the recorded demo stops live calls after the page reloads.
           </p>
           <p><a href="../lab/">decision lab</a> · <a data-admin href="../admin/" hidden>admin</a></p>
           <button value="logout">sign out</button>
           <button value="live">Use live generation</button>
         </div>
         <p class="actions">
-          <button type="button" command="close" commandfor="live-keys">close</button><button value="sim">Use simulator (no model calls)</button>
+          <button type="button" command="close" commandfor="live-keys">close</button><button value="sim">Use the recorded demo (no model calls)</button>
         </p>
       </form>
     </dialog>

@@ -4,7 +4,7 @@ import type { Dimension, DimensionSource } from "./dimension.ts"
 const MENU_SIZE = 5
 const LATENCY_MS = 150
 
-const DIMENSIONS: Dimension[] = [
+export const DIMENSIONS: Dimension[] = [
   { name: "tension", kind: "scale", low: "calm", high: "tense" },
   { name: "turn", kind: "choice", options: ["resolve", "suspend", "twist"] },
   { name: "pace", kind: "scale", low: "lingering", high: "brisk" },

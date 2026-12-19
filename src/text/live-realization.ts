@@ -22,7 +22,7 @@ function keyOf(index: number) {
   return `s${index + 1}`
 }
 
-function questionAbout(index: number): Question {
+export function questionAbout(index: number): Question {
   return {
     type: "noul",
     instructions: `Does sentence [${index + 1}] deliver what the CONTROL asks for?`,

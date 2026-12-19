@@ -10,7 +10,7 @@ export function bindModeToggle(toggle: HTMLButtonElement, dialog: HTMLDialogElem
     mode.error ||
     (isLive
       ? `Live generation · ${selectedModel("generation")}. Drag the circle to reveal the story; double-click for attention controls.`
-      : `${mode.session?.user ? "Signed in · simulator selected" : "Simulator · no model connected"}. Drag the circle right, then down to reveal placeholder text.`)
+      : `${mode.session?.user ? "Signed in · recorded demo selected" : "Recorded demo · real model output, played back"}. Drag the circle to read on; double-click it for highlights.`)
   action.textContent = isLive ? "Models / account" : mode.session?.user ? "Use live generation" : "Sign in for live generation"
   action.addEventListener("click", () => {
     dialog.showModal()
@@ -23,7 +23,7 @@ export function bindModeToggle(toggle: HTMLButtonElement, dialog: HTMLDialogElem
   const models = dialog.querySelector<HTMLElement>("[data-models]")!
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement
   toggle.setAttribute("aria-pressed", `${isLive}`)
-  toggle.querySelector("b")!.textContent = isLive ? "live" : "simulator"
+  toggle.querySelector("b")!.textContent = isLive ? "live" : "demo"
   toggle.addEventListener("click", () => {
     dialog.showModal()
     void refresh()
@@ -34,7 +34,7 @@ export function bindModeToggle(toggle: HTMLButtonElement, dialog: HTMLDialogElem
     try {
       const session = await api<Session>("session")
       if (!session.configured) {
-        status.textContent = "Live access is awaiting server configuration. The simulator is available."
+        status.textContent = "Live access is awaiting server configuration. The recorded demo is available."
         return
       }
       auth.hidden = !!session.user

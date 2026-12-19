@@ -2,9 +2,15 @@
 
 Original Spaceship IDE: Chuanqi Sun, https://github.com/chuanqisun/spaceship. Preserve LICENSE and CITATION.cff when sharing this adaptation.
 
-## Local simulator
+## Local demo
 
-Use Node 24, then `npm ci` and `npm run dev -- --host 127.0.0.1`. Open http://127.0.0.1:5173/ for the introduction and starting points. The home page makes no model calls. The flight deck is at `/flight/`; no credentials are needed for simulation. The decision lab at `/lab/` explains the model's questions and scores; `/report/` describes the architecture. Each workspace links back home for a refresher.
+Use Node 24, then `npm ci` and `npm run dev -- --host 127.0.0.1`. Open http://127.0.0.1:5173/ for the introduction and starting points. The home page makes no model calls. The flight deck is at `/flight/`; no credentials are needed for its recorded demo. The decision lab at `/lab/` explains the model's questions and scores; `/report/` describes the architecture. Each workspace links back home for a refresher.
+
+## Recorded demo
+
+Visitors who are not signed in get a recorded demo on the flight deck, in place of the original's placeholder text. `src/demo/recording.json` holds three stories written by the live models, each with six forks (its first sentence ends). At each fork it keeps the highlights the model picked and fifteen steered continuations: one led by those highlights, and one for each pole or option of the six steering dimensions. Every passage is scored with the live questions: what leads to each sentence, how relevant each highlight is, and whether a sentence delivers its control. `src/demo/` plays it back through the same source seams as live mode. Steering the recording cannot follow (a highlight moved to another word, a fork past the sixth sentence, a second branch) is explained in the top bar, and the story goes on as recorded.
+
+To record it again: `node scripts/record-demo.mjs` (options `--stories`, `--forks`, `--out`). It runs the live sources in Node against OpenRouter with `OPENROUTER_API_KEY` from `.env.hosted.local`, and appends every call's usage to `token-usage.log`. The 2026-12-19 recording took 570 calls, about three minutes and $0.23.
 
 ## Hosted access
 

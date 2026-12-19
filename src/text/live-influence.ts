@@ -3,7 +3,7 @@ import type { Focus, InfluenceSource } from "./influence.ts"
 
 const MODEL = "gemini-decision-1"
 
-const QUESTIONS: Record<Focus["kind"], { instructions: string; levels: string[] }> = {
+export const QUESTIONS: Record<Focus["kind"], { instructions: string; levels: string[] }> = {
   "next sentence": {
     instructions: "connect to and influence the NEXT SENTENCE",
     levels: [
